@@ -193,8 +193,9 @@
   .receipt-photo-pages th { background: #f2f4f2; text-align: center; }
   .receipt-photo-pages td { height: 20cqw; text-align: center; }
   .receipt-photo-pages img { display: block; max-width: 100%; max-height: 24cqw; margin-inline: auto; object-fit: contain; }
-  .receipt-support { grid-column: 2; margin: 0 clamp(22px, 4vw, 42px) 1.5rem; padding-top: .8rem; border-top: 1px solid #b8a482; }
-  .receipt-support .hint { margin: .2rem 0 0; font-size: .85rem; }
+  .receipt-support { grid-column: 2; margin: 0 clamp(22px, 4vw, 42px) 1.5rem; }
+  .support-footer { padding-top: .8rem; border-top: 1px solid #b8a482; }
+  .support-footer .hint { margin: .2rem 0 0; font-size: .85rem; }
   .support-button { min-height: 44px; padding: 0; border: 0; background: transparent; color: var(--ink); text-decoration: underline; text-underline-offset: 4px; font-weight: 750; }
   .support-dialog { position: fixed; width: min(400px, calc(100% - 26px)); max-height: calc(100% - 26px); padding: 1.4rem clamp(1rem, 5vw, 1.8rem); border: 1px solid #b8a482; border-radius: 20px; background: #fffef7; color: var(--ink); }
   .support-dialog::backdrop { background: #25291f88; }
@@ -430,8 +431,8 @@ input:not([type=checkbox],[type=radio]),textarea{cursor:text}
     </div>
     <p class="hint" id="receipt-export-status" role="status" hidden></p>
     </section>
-    <footer class="receipt-support">
-      <button class="support-button" type="button" id="receipt-support" aria-haspopup="dialog" aria-controls="receipt-support-dialog" aria-describedby="receipt-support-purpose">♡ 請小精靈喝杯咖啡</button>
+    <footer class="receipt-support support-footer">
+      <button class="support-button" type="button" id="receipt-support" data-open-support aria-haspopup="dialog" aria-controls="receipt-support-dialog" aria-describedby="receipt-support-purpose">♡ 請小精靈喝杯咖啡</button>
       <p class="hint" id="receipt-support-purpose">自願小額贊助，支持工具維護。</p>
     </footer>
   </div>
@@ -518,6 +519,10 @@ input:not([type=checkbox],[type=radio]),textarea{cursor:text}
         <div class="actions">
           <button class="plain" type="button" data-invoice-demo>帶入範例</button>
         </div>
+        <footer class="support-footer">
+          <button class="support-button" id="invoice-support" type="button" data-open-support aria-haspopup="dialog" aria-controls="receipt-support-dialog" aria-describedby="invoice-support-purpose">♡ 請小精靈喝杯咖啡</button>
+          <p class="hint" id="invoice-support-purpose">自願小額贊助，支持工具維護。</p>
+        </footer>
       </form>
       <section class="invoice-live-preview" aria-labelledby="invoice-sample-title">
         <div class="invoice-preview-heading">
@@ -734,11 +739,16 @@ input:not([type=checkbox],[type=radio]),textarea{cursor:text}
   }
   bank.addEventListener('dragover', event => event.preventDefault());
   bank.addEventListener('drop', event => event.preventDefault());
-  const supportButton = document.querySelector('#receipt-support');
   const supportDialog = document.querySelector('#receipt-support-dialog');
-  supportButton.addEventListener('click', () => supportDialog.showModal());
+  let supportTrigger;
+  for (const button of document.querySelectorAll('[data-open-support]')) {
+    button.addEventListener('click', () => {
+      supportTrigger = button;
+      supportDialog.showModal();
+    });
+  }
   supportDialog.querySelector('.support-close').addEventListener('click', () => supportDialog.close());
-  supportDialog.addEventListener('close', () => supportButton.focus());
+  supportDialog.addEventListener('close', () => supportTrigger?.focus());
   supportDialog.addEventListener('click', event => {
     if (event.target !== supportDialog) return;
     const { left, right, top, bottom } = supportDialog.getBoundingClientRect();
